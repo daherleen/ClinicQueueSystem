@@ -42,6 +42,8 @@ class QueuePanel extends JPanel implements ClinicApp.Screen {
     private final List<Integer> rowIds = new ArrayList<>();
     private final List<Color> tints = new ArrayList<>();
     private int highlight = -1;
+    private Integer searchedId;          // patient shown in the Find result, kept up to date on every refresh
+    private boolean searchByUser;
 
     private final UiKit.Btn endDay = new UiKit.Btn("End Work Day", Icons.Name.CHECK, UiKit.Style.SECONDARY, true);
 
@@ -58,6 +60,12 @@ class QueuePanel extends JPanel implements ClinicApp.Screen {
 
         Widgets.lookup(idBox, idMsg, system);
         Widgets.clearOnType(findBox, findMsg);
+        findBox.field.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {   // a new ID ends the old search
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { endSearch(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { endSearch(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { }
+            void endSearch() { if (searchedId != null) { searchedId = null; highlight = -1; UiKit.hint(findMsg, null, true); table.repaint(); } }
+        });
         priority.getAccessibleContext().setAccessibleName("Priority");
         UiKit.Btn add = UiKit.primary("Add to Queue", Icons.Name.LIST_PLUS);
         add.addActionListener(e -> addToQueue());
@@ -126,13 +134,29 @@ class QueuePanel extends JPanel implements ClinicApp.Screen {
 
     private void find() {
         Integer id = Widgets.readId(findBox, findMsg, "Patient ID");
+        searchedId = null;
         if (id == null) return;
-        refresh();
+        searchedId = id;
+        searchByUser = true;
+        try { refresh(); } finally { searchByUser = false; }   // refresh() shows the search result
+    }
+
+    /** Shows where the searched patient is now. Called on every refresh, so the result never goes stale. */
+    private void showSearch() {
+        int id = searchedId;
         int row = rowIds.indexOf(id);
         if (row < 0) {
+            highlight = -1;
+            if (!searchByUser) {                       // the patient left or was completed after the search: clear it
+                searchedId = null;
+                findBox.setError(false);
+                UiKit.hint(findMsg, null, true);
+                return;
+            }
             Visit v = system.latestVisitToday(id);
             String m = v == null ? "P" + id + " is not in the queue"
                     : "P" + id + " is not in the queue (" + (v.getStatus() == VisitStatus.COMPLETED ? "completed" : "left") + " today)";
+            searchedId = null;
             Widgets.error(findBox, findMsg, m);
             return;
         }
@@ -143,7 +167,7 @@ class QueuePanel extends JPanel implements ClinicApp.Screen {
         for (int i = 0; i < row; i++) if (cur == null || rowIds.get(i) != cur.getPatientId()) ahead++;
         UiKit.hint(findMsg, system.searchInQueue(id).getPatient().getName()
                 + (inRoom ? " \u00b7 in consultation" : " \u00b7 " + (ahead == 0 ? "next to be called" : ahead + " ahead")), true);
-        table.scrollRectToVisible(table.getCellRect(row, 0, true));
+        if (searchByUser) table.scrollRectToVisible(table.getCellRect(row, 0, true));
         table.repaint();
     }
 
@@ -205,7 +229,7 @@ class QueuePanel extends JPanel implements ClinicApp.Screen {
             rowIds.add(q.getPatientId());
             tints.add(inRoom ? UiKit.CONSULT_ROW : q.isUrgent() ? UiKit.URGENT_ROW : null);
         }
-        if (highlight >= rowIds.size()) highlight = -1;
+        if (searchedId != null) showSearch(); else highlight = -1;
         String closed = system.isDayEnded() ? "work day ended" : system.receptionClosedReason();
         title.setText(UiKit.cardTitle("Waiting queue", system.waitingCount() + " waiting"
                 + (cur != null ? " \u00b7 1 in consultation" : "")
