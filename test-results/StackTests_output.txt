@@ -1,0 +1,63 @@
+--- ArrayActionStack ---
+ST01  create(3)                    expected = empty, size 0
+                                   actual   = empty, size 0                                                  PASS
+ST02  create(0)                    expected = IllegalArgumentException
+                                   actual   = IllegalArgumentException                                       PASS
+ST03  push(valid action)           expected = size 1, top A101
+                                   actual   = size 1, top A101                                               PASS
+ST04  push(null)                   expected = IllegalArgumentException, size 1, top A101
+                                   actual   = IllegalArgumentException, size 1, top A101                     PASS
+ST05  push on full stack           expected = IllegalStateException (Overflow), A101,A102,A103, same objects
+                                   actual   = IllegalStateException (Overflow), A101,A102,A103, same objects PASS
+ST06  isFull() on full stack       expected = true
+                                   actual   = true                                                           PASS
+ST07  size() with 3 actions        expected = 3
+                                   actual   = 3                                                              PASS
+ST08  peek() on non-empty stack    expected = A103, size 3
+                                   actual   = A103, size 3                                                   PASS
+ST09  pop() on non-empty stack     expected = A103, size 2
+                                   actual   = A103, size 2                                                   PASS
+ST10  isEmpty() on empty stack     expected = true
+                                   actual   = true                                                           PASS
+ST11  pop() on empty stack         expected = IllegalStateException (Underflow), empty
+                                   actual   = IllegalStateException (Underflow), empty                       PASS
+ST12  peek() on empty stack        expected = IllegalStateException (Underflow), empty
+                                   actual   = IllegalStateException (Underflow), empty                       PASS
+--- LinkedActionStack ---
+ST01  create(3)                    expected = empty, size 0
+                                   actual   = empty, size 0                                                  PASS
+ST02  create(0)                    expected = IllegalArgumentException
+                                   actual   = IllegalArgumentException                                       PASS
+ST03  push(valid action)           expected = size 1, top A101
+                                   actual   = size 1, top A101                                               PASS
+ST04  push(null)                   expected = IllegalArgumentException, size 1, top A101
+                                   actual   = IllegalArgumentException, size 1, top A101                     PASS
+ST05  push on full stack           expected = IllegalStateException (Overflow), A101,A102,A103, same objects
+                                   actual   = IllegalStateException (Overflow), A101,A102,A103, same objects PASS
+ST06  isFull() on full stack       expected = true
+                                   actual   = true                                                           PASS
+ST07  size() with 3 actions        expected = 3
+                                   actual   = 3                                                              PASS
+ST08  peek() on non-empty stack    expected = A103, size 3
+                                   actual   = A103, size 3                                                   PASS
+ST09  pop() on non-empty stack     expected = A103, size 2
+                                   actual   = A103, size 2                                                   PASS
+ST10  isEmpty() on empty stack     expected = true
+                                   actual   = true                                                           PASS
+ST11  pop() on empty stack         expected = IllegalStateException (Underflow), empty
+                                   actual   = IllegalStateException (Underflow), empty                       PASS
+ST12  peek() on empty stack        expected = IllegalStateException (Underflow), empty
+                                   actual   = IllegalStateException (Underflow), empty                       PASS
+--- AppointmentService (undo) ---
+ST13  undo cancel A101             expected = A101 09:00, size 1
+                                   actual   = A101 09:00, size 1                                             PASS
+ST14  undo with slot conflict      expected = false, top CANCEL A201, history same, book same
+                                   actual   = false, top CANCEL A201, history same, book same                PASS
+ST15  reschedule when history full expected = false, A301 09:00, history same, book same
+                                   actual   = false, A301 09:00, history same, book same                     PASS
+--- AppointmentAction (state check) ---
+ST16  RESCHEDULE, appointmentId    expected = IllegalArgumentException
+                                   actual   = IllegalArgumentException                                       PASS
+ST17  RESCHEDULE, patientId        expected = IllegalArgumentException
+                                   actual   = IllegalArgumentException                                       PASS
+Passed 29 of 29 test cases

@@ -1,0 +1,70 @@
+--- Patient records ---
+TC01  Functional   register valid patient             expected = 101 Ahmad Khalil, records 1
+                                                      actual   = 101 Ahmad Khalil, records 1                  PASS
+TC02  Negative     register duplicate ID              expected = DuplicateEntryException, records 1
+                                                      actual   = DuplicateEntryException, records 1           PASS
+TC03  Boundary     register ID 0 and -5               expected = InvalidInputException, InvalidInputException
+                                                      actual   = InvalidInputException, InvalidInputException PASS
+TC04  Negative     register empty name                expected = InvalidInputException, records 1
+                                                      actual   = InvalidInputException, records 1             PASS
+TC05  Negative     ID typed as text "abc"             expected = InvalidInputException
+                                                      actual   = InvalidInputException                        PASS
+TC06  Functional   update patient name                expected = Ahmad K. Khalil
+                                                      actual   = Ahmad K. Khalil                              PASS
+TC07  Functional   search registered patient          expected = found 101
+                                                      actual   = found 101                                    PASS
+TC08  Negative     search missing patient 999         expected = NotFoundException
+                                                      actual   = NotFoundException                            PASS
+--- Waiting queue (indexed binary min-heap) ---
+TC09  Functional   add regular patient                expected = 101 regular, arrival 1, size 1
+                                                      actual   = 101 regular, arrival 1, size 1               PASS
+TC10  Functional   add urgent patient                 expected = 103 urgent, arrival 2, size 2
+                                                      actual   = 103 urgent, arrival 2, size 2                PASS
+TC11  Boundary     priority 3 and text "high"         expected = InvalidInputException, InvalidInputException
+                                                      actual   = InvalidInputException, InvalidInputException PASS
+TC12  Negative     add unregistered patient 999       expected = NotFoundException, size 2
+                                                      actual   = NotFoundException, size 2                    PASS
+TC13  Negative     add patient 101 twice              expected = DuplicateEntryException, size 2
+                                                      actual   = DuplicateEntryException, size 2              PASS
+TC14  Functional   urgent served before regular       expected = next 103
+                                                      actual   = next 103                                     PASS
+TC15  Functional   FIFO when priority is equal        expected = 103,101,102,104
+                                                      actual   = 103,101,102,104                              PASS
+TC16  Unit         peek does not remove               expected = 103, size 4 -> 4
+                                                      actual   = 103, size 4 -> 4                             PASS
+--- Consultation ---
+TC17  Negative     call from empty queue              expected = InvalidOperationException
+                                                      actual   = InvalidOperationException                    PASS
+TC18  Functional   call next patient                  expected = current 103, still in heap
+                                                      actual   = current 103, still in heap                   PASS
+TC19  Negative     call again during consultation     expected = InvalidOperationException, current 103
+                                                      actual   = InvalidOperationException, current 103       PASS
+TC20  Functional   urgent arrives during consultation expected = current 101, next 105, heap top 105
+                                                      actual   = current 101, next 105, heap top 105          PASS
+TC21  Functional   complete removes the right patient expected = removed 101, queue 105,102
+                                                      actual   = removed 101, queue 105,102                   PASS
+TC22  Negative     complete with no current patient   expected = InvalidOperationException
+                                                      actual   = InvalidOperationException                    PASS
+--- Heap and index ---
+TC23  Unit         search patient 104 in heap         expected = 104 regular, arrival 4, index 3
+                                                      actual   = 104 regular, arrival 4, index 3              PASS
+TC24  Unit         remove 105 from the middle         expected = order 103,106,101,102,104, consistent
+                                                      actual   = order 103,106,101,102,104, consistent        PASS
+TC25  Boundary     remove last array element          expected = removed 102, size 4, consistent
+                                                      actual   = removed 102, size 4, consistent              PASS
+TC26  Unit         display does not change the heap   expected = heap unchanged
+                                                      actual   = heap unchanged                               PASS
+TC27  Boundary     dynamic array grows at 9 patients  expected = capacity 8 -> 16, size 9, consistent
+                                                      actual   = capacity 8 -> 16, size 9, consistent         PASS
+TC28  Unit         index vs heap, 2000 random ops     expected = index consistent, order matches sort
+                                                      actual   = index consistent, order matches sort         PASS
+TC29  Negative     data unchanged after failed add    expected = DuplicateEntryException, heap unchanged, consistent
+                                                      actual   = DuplicateEntryException, heap unchanged, consistent PASS
+--- Appointments and undo (Activity 2 integration) ---
+TC30  Integration  book, reschedule, cancel           expected = true, true, true, appointments 0, history 3
+                                                      actual   = true, true, true, appointments 0, history 3  PASS
+TC31  Negative     book a taken time slot             expected = false, appointments 1, unregistered: NotFoundException
+                                                      actual   = false, appointments 1, unregistered: NotFoundException PASS
+TC32  Integration  undo last appointment action       expected = true, appointments 0, history 3
+                                                      actual   = true, appointments 0, history 3              PASS
+Passed 32 of 32 automated test cases (TC33 is a manual GUI test)

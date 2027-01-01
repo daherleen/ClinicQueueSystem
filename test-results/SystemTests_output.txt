@@ -1,0 +1,151 @@
+--- Visits: Complete and Leave Queue ---
+TC34  Snapshot     rename after completed visit                 expected = visit Omar Nasser, record Omar N. Nasser
+                                                                actual   = visit Omar Nasser, record Omar N. Nasser     PASS
+TC35  Functional   patient leaves the queue                     expected = LEFT, order 101, size 1, index has 102 false, valid true
+                                                                actual   = LEFT, order 101, size 1, index has 102 false, valid true PASS
+TC36  Negative     leave while in consultation                  expected = InvalidOperationException, size 1
+                                                                actual   = InvalidOperationException, size 1            PASS
+TC37  Functional   patient who left joins again                 expected = new arrival true, WAITING, visits for 102: 2
+                                                                actual   = new arrival true, WAITING, visits for 102: 2 PASS
+TC38  Functional   completed patient starts a new visit         expected = 103 in queue, completed visits 1
+                                                                actual   = 103 in queue, completed visits 1             PASS
+TC39  Display      consultation patient pinned first            expected = display 101,102,103, heap root 102
+                                                                actual   = display 101,102,103, heap root 102           PASS
+--- Appointments: linked visit and No-show ---
+TC40  Integration  attended appointment completed               expected = visit linked to A01, A01 COMPLETED
+                                                                actual   = visit linked to A01, A01 COMPLETED           PASS
+TC41  Negative     no-show before appointment time              expected = InvalidOperationException, BOOKED
+                                                                actual   = InvalidOperationException, BOOKED            PASS
+TC42  Functional   mark past appointment as no-show             expected = NO_SHOW, in queue false, top NO_SHOW
+                                                                actual   = NO_SHOW, in queue false, top NO_SHOW         PASS
+TC43  Undo         undo no-show                                 expected = BOOKED, history 3
+                                                                actual   = BOOKED, history 3                            PASS
+TC44  Negative     no-show after the patient arrived            expected = InvalidOperationException, BOOKED
+                                                                actual   = InvalidOperationException, BOOKED            PASS
+TC45  Negative     reschedule a completed appointment           expected = false
+                                                                actual   = false                                        PASS
+--- Deleting patients and Undo ---
+TC46  Negative     delete patient in queue / booked             expected = InvalidOperationException, InvalidOperationException
+                                                                actual   = InvalidOperationException, InvalidOperationException PASS
+TC47  Undo         delete blocked by cancel in undo stack       expected = InvalidOperationException, records 6
+                                                                actual   = InvalidOperationException, records 6         PASS
+TC48  Undo         undo cancel restores the appointment         expected = BOOKED, cancelled log 0
+                                                                actual   = BOOKED, cancelled log 0                      PASS
+TC49  Functional   delete patient with no links                 expected = records 5, 104 registered false
+                                                                actual   = records 5, 104 registered false              PASS
+TC50  Negative     reuse ID of a cancelled appointment          expected = false
+                                                                actual   = false                                        PASS
+--- Trace and preview (Algorithm Visualizer) ---
+TC51  Trace        trace of urgent enqueue                      expected = enqueue(P105, Urgent), 2 swaps, root 105, changed has 0 true
+                                                                actual   = enqueue(P105, Urgent), 2 swaps, root 105, changed has 0 true PASS
+TC52  Preview      preview does not change the heap             expected = same heap true, same trace true, removes 101 true
+                                                                actual   = same heap true, same trace true, removes 101 true PASS
+TC53  Boundary     heap grows past capacity 8                   expected = size 9, capacity 16, valid true, first 3
+                                                                actual   = size 9, capacity 16, valid true, first 3     PASS
+TC54  Boundary     call / complete with empty queue             expected = InvalidOperationException, InvalidOperationException
+                                                                actual   = InvalidOperationException, InvalidOperationException PASS
+--- Undo states and linked appointments ---
+TC55  Undo         expired top action is not undone             expected = false, history 1, can undo top false, A01 COMPLETED
+                                                                actual   = false, history 1, can undo top false, A01 COMPLETED PASS
+TC56  Undo         remove expired top keeps LIFO                expected = true, history 0, A01 COMPLETED
+                                                                actual   = true, history 0, A01 COMPLETED               PASS
+TC57  Negative     remove a top action that can be undone       expected = false, history 1
+                                                                actual   = false, history 1                             PASS
+TC58  Negative     undo booking while patient waits for it      expected = InvalidOperationException, history 2, A02 BOOKED
+                                                                actual   = InvalidOperationException, history 2, A02 BOOKED PASS
+TC59  Negative     cancel appointment of a waiting patient      expected = InvalidOperationException, A01 BOOKED
+                                                                actual   = InvalidOperationException, A01 BOOKED        PASS
+TC60  Negative     reschedule during the consultation           expected = InvalidOperationException, A02 08:15
+                                                                actual   = InvalidOperationException, A02 08:15         PASS
+TC61  Integration  patient leaves, returns, is seen             expected = linked A01, A01 COMPLETED
+                                                                actual   = linked A01, A01 COMPLETED                    PASS
+TC62  Boundary     no-show when the undo stack is full          expected = false, history 10, A01 BOOKED
+                                                                actual   = false, history 10, A01 BOOKED                PASS
+TC63  Functional   only booked appointments hold a slot         expected = freed slot free true, booked slot free false
+                                                                actual   = freed slot free true, booked slot free false PASS
+TC64  Undo         undo booking linked to a Left visit          expected = true, visit LEFT keeps A01, next booking A02
+                                                                actual   = true, visit LEFT keeps A01, next booking A02 PASS
+TC65  Negative     no-show after the patient came and left      expected = InvalidOperationException, A01 BOOKED
+                                                                actual   = InvalidOperationException, A01 BOOKED        PASS
+TC66  Undo         locked (temporary) is not expired            expected = locked true, expired false, after leaving locked false
+                                                                actual   = locked true, expired false, after leaving locked false PASS
+--- Clinic hours and booking rules ---
+TC67  Boundary     book first and last slots 08:00 / 14:30      expected = true, true, appointments 2
+                                                                actual   = true, true, appointments 2                   PASS
+TC68  Negative     book 07:45, 14:45, 09:10                     expected = InvalidInputException, InvalidInputException, InvalidInputException, appointments 2
+                                                                actual   = InvalidInputException, InvalidInputException, InvalidInputException, appointments 2 PASS
+TC69  Negative     book or reschedule to a past date/time       expected = InvalidInputException, InvalidInputException, InvalidInputException, A01 12:00
+                                                                actual   = InvalidInputException, InvalidInputException, InvalidInputException, A01 12:00 PASS
+TC70  Negative     two appointments in one slot                 expected = false, false, A02 10:15, appointments 2
+                                                                actual   = false, false, A02 10:15, appointments 2      PASS
+--- Identifiers and daily numbering ---
+TC71  Functional   daily number follows time order              expected = A01 #1 | A02 #1 A01 #2 | A01 #1 A02 #2 | A02 #1 A03 #1
+                                                                actual   = A01 #1 | A02 #1 A01 #2 | A01 #1 A02 #2 | A02 #1 A03 #1 PASS
+TC72  Functional   Appointment ID kept and never reused         expected = A01 kept, new booking A03, A02 found false
+                                                                actual   = A01 kept, new booking A03, A02 found false   PASS
+--- Start and end of the work day ---
+TC73  Negative     end day with patients waiting / in room      expected = InvalidOperationException, InvalidOperationException, ended false
+                                                                actual   = InvalidOperationException, InvalidOperationException, ended false PASS
+TC74  Functional   end day, then join on the same day           expected = ended true, InvalidOperationException, queue 0
+                                                                actual   = ended true, InvalidOperationException, queue 0 PASS
+TC75  Functional   arrival order restarts on a new day          expected = arrival 1, 2, visit V03, ended false, work day 2027-01-11
+                                                                actual   = arrival 1, 2, visit V03, ended false, work day 2027-01-11 PASS
+TC76  Functional   Today's visits shows only the new day        expected = today 2, all visits 4
+                                                                actual   = today 2, all visits 4                        PASS
+TC77  Functional   consultations continue after 15:00           expected = after hours true, completed 1, in room 102, queue 2
+                                                                actual   = after hours true, completed 1, in room 102, queue 2 PASS
+TC78  Boundary     patients are never removed automatically     expected = queue 1, 101 waiting true, work day 2027-01-10
+                                                                actual   = queue 1, 101 waiting true, work day 2027-01-10 PASS
+TC79  Functional   patients who did not come don't block the day expected = ended true, queue 0, not attended 1
+                                                                actual   = ended true, queue 0, not attended 1          PASS
+--- Linking appointments and visits ---
+TC80  Integration  no-show for the rescheduled time             expected = InvalidOperationException, true, A01 NO_SHOW, Left visit kept
+                                                                actual   = InvalidOperationException, true, A01 NO_SHOW, Left visit kept PASS
+TC81  Undo         undo reschedule after the old time passed    expected = false, expired true, removed true, A01 11:00
+                                                                actual   = false, expired true, removed true, A01 11:00 PASS
+--- Visit count and Patient IDs ---
+TC82  Functional   visit count per patient                      expected = P101 2, P102 1, P103 0
+                                                                actual   = P101 2, P102 1, P103 0                       PASS
+TC83  Negative     ID of a deleted patient with visits          expected = DuplicateEntryException, 101 registered false
+                                                                actual   = DuplicateEntryException, 101 registered false PASS
+TC84  Integration  completed consultation completes its own appointment expected = linked A01, A01 COMPLETED, Visits 1
+                                                                actual   = linked A01, A01 COMPLETED, Visits 1          PASS
+--- Working days, reception hours and end of day ---
+TC85  Negative     book an appointment on a Friday              expected = InvalidInputException, appointments 0
+                                                                actual   = InvalidInputException, appointments 0        PASS
+TC86  Negative     reschedule an appointment to a Friday        expected = InvalidInputException, A01 2027-01-16
+                                                                actual   = InvalidInputException, A01 2027-01-16        PASS
+TC87  Functional   book on Friday for a Saturday appointment    expected = true, A02 2027-01-16
+                                                                actual   = true, A02 2027-01-16                         PASS
+TC88  Boundary     add to queue at 07:59                        expected = InvalidOperationException, queue 0
+                                                                actual   = InvalidOperationException, queue 0           PASS
+TC89  Boundary     add to queue at 08:00                        expected = no error, queue 1
+                                                                actual   = no error, queue 1                            PASS
+TC90  Boundary     add to queue at 14:59                        expected = no error, queue 2
+                                                                actual   = no error, queue 2                            PASS
+TC91  Boundary     add to queue at 15:00                        expected = InvalidOperationException, queue 2
+                                                                actual   = InvalidOperationException, queue 2           PASS
+TC92  Negative     add to queue on a Friday                     expected = InvalidOperationException, queue 0
+                                                                actual   = InvalidOperationException, queue 0           PASS
+TC93  Functional   finish the queue after 15:00                 expected = completed 2, queue 0
+                                                                actual   = completed 2, queue 0                         PASS
+TC94  Negative     end the work day before 15:00                expected = InvalidOperationException, ended false
+                                                                actual   = InvalidOperationException, ended false       PASS
+TC95  Negative     end the work day with a patient waiting      expected = InvalidOperationException, ended false
+                                                                actual   = InvalidOperationException, ended false       PASS
+TC96  Functional   end the work day after 15:00, queue empty    expected = no error, ended true
+                                                                actual   = no error, ended true                         PASS
+TC97  Functional   new work day after the Friday holiday        expected = InvalidOperationException, arrival 1, work day 2027-01-16
+                                                                actual   = InvalidOperationException, arrival 1, work day 2027-01-16 PASS
+TC98  Functional   end-of-day summary keeps the cases apart     expected = completed 1, left 1, no-show 1, unattended 1
+                                                                actual   = completed 1, left 1, no-show 1, unattended 1 PASS
+--- Second review: Friday and patients left from an earlier day ---
+TC99  Negative     End Work Day on a Friday after 15:00         expected = InvalidOperationException, ended false, blocked true
+                                                                actual   = InvalidOperationException, ended false, blocked true PASS
+TC100 Functional   new day waits for the earlier day's patients expected = InvalidOperationException, arrival 1, visit day 2027-01-11, work day 2027-01-11
+                                                                actual   = InvalidOperationException, arrival 1, visit day 2027-01-11, work day 2027-01-11 PASS
+--- Identifier format ---
+TC101 Display      IDs shown as A01 / V01, no upper limit       expected = A01 A12 A100 V01 V150 | parse A07=7 a7=7 x=-1, stored A09
+                                                                actual   = A01 A12 A100 V01 V150 | parse A07=7 a7=7 x=-1, stored A09 PASS
+
+Passed 68 of 68 automated test cases (TC34-TC101)
