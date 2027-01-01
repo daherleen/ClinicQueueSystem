@@ -145,7 +145,10 @@ TC99  Negative     End Work Day on a Friday after 15:00         expected = Inval
 TC100 Functional   new day waits for the earlier day's patients expected = InvalidOperationException, arrival 1, visit day 2027-01-11, work day 2027-01-11
                                                                 actual   = InvalidOperationException, arrival 1, visit day 2027-01-11, work day 2027-01-11 PASS
 --- Identifier format ---
-TC101 Display      IDs shown as A01 / V01, no upper limit       expected = A01 A12 A100 V01 V150 | parse A07=7 a7=7 x=-1, stored A09
+TC101 Display      IDs shown as A01 / V01, not limited to 2 digits expected = A01 A12 A100 V01 V150 | parse A07=7 a7=7 x=-1, stored A09
                                                                 actual   = A01 A12 A100 V01 V150 | parse A07=7 a7=7 x=-1, stored A09 PASS
+--- Null reference ---
+TC102 Negative     enqueue a null patient                       expected = InvalidInputException, heap 101, size 1, index has 101 true, counter 1, valid true
+                                                                actual   = InvalidInputException, heap 101, size 1, index has 101 true, counter 1, valid true PASS
 
-Passed 68 of 68 automated test cases (TC34-TC101)
+Passed 69 of 69 automated test cases (TC34-TC102)

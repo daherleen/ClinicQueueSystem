@@ -67,4 +67,4 @@ TC31  Negative     book a taken time slot             expected = false, appointm
                                                       actual   = false, appointments 1, unregistered: NotFoundException PASS
 TC32  Integration  undo last appointment action       expected = true, appointments 0, history 3
                                                       actual   = true, appointments 0, history 3              PASS
-Passed 32 of 32 automated test cases (TC33 is a manual GUI test)
+Passed 32 of 32 automated test cases (TC33 is a GUI functional test)
