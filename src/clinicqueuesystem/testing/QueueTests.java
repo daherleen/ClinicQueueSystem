@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
-/** Automated tests TC01-TC32 for Activity 3 (TC33 is checked manually in the GUI). */
+/** Automated tests TC01-TC32 for Activity 3 (TC33 is a GUI functional test of the seven screens). */
 public class QueueTests {
 
     static int passed = 0, total = 0;
@@ -186,6 +186,6 @@ public class QueueTests {
         check("TC32", "Integration", "undo last appointment action", "true, appointments 0, history 3",
               undone + ", appointments " + a.appointmentCount() + ", history " + a.historySize());
 
-        System.out.println("Passed " + passed + " of " + total + " automated test cases (TC33 is a manual GUI test)");
+        System.out.println("Passed " + passed + " of " + total + " automated test cases (TC33 is a GUI functional test)");
     }
 }

@@ -3,6 +3,8 @@ package clinicqueuesystem.testing;
 import clinicqueuesystem.AppointmentAction;
 import clinicqueuesystem.Ids;
 import clinicqueuesystem.ds.HeapOperation;
+import clinicqueuesystem.ds.PatientPriorityQueue;
+import clinicqueuesystem.model.Patient;
 import clinicqueuesystem.ds.QueueEntry;
 import clinicqueuesystem.service.ClinicSystem;
 import clinicqueuesystem.service.Visit;
@@ -13,7 +15,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Automated tests TC34-TC101 for the in-memory clinic system: visits, Leave Queue, No-show, snapshots, delete rules,
+ * Automated tests TC34-TC102 for the in-memory clinic system: visits, Leave Queue, No-show, snapshots, delete rules,
  * trace and preview, undo states, clinic hours, the Friday holiday, daily numbering, and the start and end of the work day.
  * A TestClock sets "now", so the time rules give the same results on any day. Run QueueTests and StackTests for regression.
  */
@@ -519,10 +521,22 @@ public class SystemTests {
         idf.addToQueue(101, 2);
         String shown = Ids.appt(1) + " " + Ids.appt(12) + " " + Ids.appt(100) + " " + Ids.visit(idf.activeVisitOf(101).getVisitNo())
                 + " " + Ids.visit(150) + " | parse A07=" + Ids.parseAppt("A07") + " a7=" + Ids.parseAppt("a7") + " x=" + Ids.parseAppt("x");
-        check("TC101", "Display", "IDs shown as A01 / V01, no upper limit", "A01 A12 A100 V01 V150 | parse A07=7 a7=7 x=-1, stored A09",
+        check("TC101", "Display", "IDs shown as A01 / V01, not limited to 2 digits", "A01 A12 A100 V01 V150 | parse A07=7 a7=7 x=-1, stored A09",
               shown + ", stored " + Ids.appt(idf.allAppointments().stream().mapToInt(x -> x.getAppointmentId()).max().getAsInt()));
 
+        System.out.println("--- Null reference ---");
+        PatientPriorityQueue nq = new PatientPriorityQueue();
+        nq.enqueue(new Patient(101, "Ahmad Khalil"), 2);
+        String heapBefore102 = ids(nq.heapArray());
+        long counterBefore = nq.arrivalCounter();
+        String err102 = error(() -> nq.enqueue(null, 2));
+        check("TC102", "Negative", "enqueue a null patient", "InvalidInputException, heap 101, size 1, index has 101 true, counter 1, valid true",
+              err102 + ", heap " + ids(nq.heapArray()) + (heapBefore102.equals(ids(nq.heapArray())) ? "" : " (changed)")
+              + ", size " + nq.size() + ", index has 101 " + nq.contains(101)
+              + ", counter " + nq.arrivalCounter() + (counterBefore == nq.arrivalCounter() ? "" : " (changed)")
+              + ", valid " + nq.isConsistent());
+
         System.out.println();
-        System.out.println("Passed " + passed + " of " + total + " automated test cases (TC34-TC101)");
+        System.out.println("Passed " + passed + " of " + total + " automated test cases (TC34-TC102)");
     }
 }
