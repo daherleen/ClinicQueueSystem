@@ -68,8 +68,8 @@ each case in one group only:
 | Service order | Decided by priority, then arrival order. |
 
 IDs are stored as `int`; the letter and the leading zero are added only when they are shown (`Ids` class), the same
-way on every screen, message, the undo history and the search box (A07, a7 and 7 all find A07). There is no upper
-limit: after A99 comes A100. Patient, appointment and visit numbers are never reset while the program is running.
+way on every screen, message, the undo history and the search box (A07, a7 and 7 all find A07). Identifiers are not restricted to two display
+digits: after A99 comes A100. Patient, appointment and visit numbers are never reset while the program is running.
 
 ## Start and end of the work day
 - A new work day starts by itself on the first working day after the last one (for example the Saturday after the
@@ -107,14 +107,14 @@ limit: after A99 comes A100. Patient, appointment and visit numbers are never re
 ## Tests
 | File | Cases |
 |---|---|
-| `testing/QueueTests` | TC01–TC32 (priority queue and Activity 3 service; TC33 is checked by hand in the GUI) |
-| `testing/SystemTests` | TC34–TC101 (visits, No-show, undo states, clinic hours, Friday holiday, reception hours, daily numbering, start and end of the work day, end-of-day summary, visit count, ID format) |
+| `testing/QueueTests` | TC01–TC32 (priority queue and Activity 3 service; TC33 is a GUI functional test of the seven screens) |
+| `testing/SystemTests` | TC34–TC102 (visits, No-show, undo states, clinic hours, Friday holiday, reception hours, daily numbering, start and end of the work day, end-of-day summary, visit count, ID format, null patient) |
 | `StackTests` | Activity 2 stack and undo tests |
 | `testing/PerformanceBenchmark` | Algorithm timing; uses the heap directly, independent of the GUI and the clinic rules |
 
 `SystemTests` uses `TestClock`, a clock the tests set and move forward, so the time rules give the same results on any day.
 
-The full output of the last run on the laptop (JDK 25, 1 January 2027) is kept in `test-results/`: QueueTests 32/32, SystemTests 68/68, StackTests 29/29 (129/129), plus the PerformanceBenchmark output. Running each file again from NetBeans reproduces it.
+The full output of the last run on the laptop (JDK 25, 1 January 2027) is kept in `test-results/`: QueueTests 32/32, SystemTests 69/69, StackTests 29/29 (130/130), plus the PerformanceBenchmark output. Running each file again from NetBeans reproduces it.
 
 ### Evidence screenshots (testing only)
 `ui/EvidenceShots` is the tool used to capture the Activity 3 screenshots. It opens the real screens on a `TestClock`,
